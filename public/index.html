@@ -58,7 +58,7 @@ async function main() {
   }
   html += `<h3>Why this proposal</h3><ul>${p.reasoning.map(r => `<li>${r}</li>`).join("")}</ul>`;
   if (p.restOption) html += `<p class="rest">${p.restOption}</p>`;
-  if (p.kind === "session") {
+  if (p.menu?.length) {
     html += `<p style="margin-top:18px">
       <button id="approve">Approve &amp; save as Hevy routine</button>
       <button class="secondary" onclick="location.reload()">Not today</button></p>
@@ -70,7 +70,7 @@ async function main() {
   document.getElementById("approve")?.addEventListener("click", async () => {
     const r = await fetch("/api/proposal/approve", {
       method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ headline: p.headline, menu: p.menu }),
+      body: JSON.stringify({ headline: p.nextPattern ?? p.headline, menu: p.menu }),
     });
     document.getElementById("approve-result").textContent =
       r.ok ? "Saved to Hevy as a routine. See you at the next session."
