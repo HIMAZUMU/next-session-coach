@@ -57,6 +57,13 @@ async function main() {
       ).join(" · ")}</span></div>`).join("") + `</div>`;
   }
   html += `<h3>Why this proposal</h3><ul>${p.reasoning.map(r => `<li>${r}</li>`).join("")}</ul>`;
+  if (p.stats) {
+    html += `<h3>Your rhythm</h3><p class="rest" style="margin-top:0">${p.stats.sessionsLast28Days} sessions in the last 28 days.</p>`;
+    if (p.stats.patterns?.length) {
+      html += `<div class="menu">` + p.stats.patterns.map(pt =>
+        `<div><span>${pt.title}</span><span class="sets">${pt.count}× · last ${pt.lastDoneDaysAgo === 0 ? "today" : pt.lastDoneDaysAgo === 1 ? "1 day ago" : pt.lastDoneDaysAgo + " days ago"}</span></div>`).join("") + `</div>`;
+    }
+  }
   if (p.restOption) html += `<p class="rest">${p.restOption}</p>`;
   if (p.menu?.length) {
     html += `<p style="margin-top:18px">
