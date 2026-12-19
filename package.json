@@ -1,0 +1,1 @@
+{"dependencies":{"express":"^4.19.2"},"description":"Reads your recent Hevy workouts and proposes your next session with one small, evidence-based target. Writes back to Hevy only when you approve.","engines":{"node":">=20"},"main":"server.js","name":"next-session-coach","scripts":{"dev":"node --watch server.js","start":"node server.js"},"type":"module","version":"0.1.0"}

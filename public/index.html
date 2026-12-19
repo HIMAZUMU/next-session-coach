@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Next Session Coach for Hevy</title>
+<style>
+  body { font-family: system-ui, sans-serif; margin: 0; background: #101418; color: #e8edf2; }
+  main { max-width: 640px; margin: 0 auto; padding: 32px 20px 64px; }
+  h1 { font-size: 28px; margin: 0 0 8px; }
+  .sub { color: #9fb0c0; margin: 0 0 28px; line-height: 1.5; }
+  .card { background: #1a2129; border: 1px solid #2a3542; border-radius: 14px; padding: 20px; margin-bottom: 16px; }
+  .headline { font-size: 22px; font-weight: 700; margin: 0 0 4px; }
+  .target { background: #14301f; border: 1px solid #1f5c38; border-radius: 10px; padding: 12px 14px; margin: 14px 0; }
+  .target b { color: #7ee2a8; }
+  ul { margin: 8px 0; padding-left: 20px; line-height: 1.6; color: #c6d2de; }
+  .menu div { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid #242f3b; }
+  .menu div:last-child { border-bottom: none; }
+  .sets { color: #9fb0c0; }
+  button, .btn { display: inline-block; background: #2f81f7; color: #fff; border: none; border-radius: 10px;
+    padding: 12px 20px; font-size: 16px; cursor: pointer; text-decoration: none; }
+  button.secondary { background: transparent; border: 1px solid #3a4756; color: #c6d2de; }
+  .rest { color: #9fb0c0; font-size: 14px; margin-top: 14px; line-height: 1.5; }
+  .user { color: #9fb0c0; margin-bottom: 16px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Next Session Coach</h1>
+  <p class="sub">Your last Hevy sessions, turned into one clear proposal for the next one —
+  with a single small target and the evidence behind it. Nothing is written to your
+  Hevy account unless you approve it.</p>
+  <div id="app">Loading…</div>
+</main>
+<script>
+const app = document.getElementById("app");
+
+async function main() {
+  const me = await (await fetch("/api/me")).json();
+  if (!me.connected) {
+    app.innerHTML = `<div class="card">
+      <p>Connect your Hevy account to see your next-session proposal.</p>
+      <a class="btn" href="/auth/login">Connect Hevy</a></div>`;
+    return;
+  }
+  const p = await (await fetch("/api/proposal")).json();
+  let html = `<p class="user">Connected as <b>${me.username ?? "Hevy user"}</b></p>`;
+  html += `<div class="card"><p class="headline">${p.headline}</p>`;
+  if (p.smallTarget) {
+    html += `<div class="target"><b>One small target:</b> ${p.smallTarget.exercise} — ${p.smallTarget.text}</div>`;
+  }
+  if (p.menu?.length) {
+    html += `<div class="menu">` + p.menu.map(ex =>
+      `<div><span>${ex.title}</span><span class="sets">${ex.sets.map(s =>
+        s.weightKg != null ? `${s.weightKg}kg × ${s.reps}` :
+        s.distanceMeters != null ? `${s.distanceMeters}m` : `${s.reps ?? ""} reps`
+      ).join(" · ")}</span></div>`).join("") + `</div>`;
+  }
+  html += `<h3>Why this proposal</h3><ul>${p.reasoning.map(r => `<li>${r}</li>`).join("")}</ul>`;
+  if (p.restOption) html += `<p class="rest">${p.restOption}</p>`;
+  if (p.kind === "session") {
+    html += `<p style="margin-top:18px">
+      <button id="approve">Approve &amp; save as Hevy routine</button>
+      <button class="secondary" onclick="location.reload()">Not today</button></p>
+      <p class="rest" id="approve-result"></p>`;
+  }
+  html += `</div>`;
+  app.innerHTML = html;
+
+  document.getElementById("approve")?.addEventListener("click", async () => {
+    const r = await fetch("/api/proposal/approve", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ headline: p.headline, menu: p.menu }),
+    });
+    document.getElementById("approve-result").textContent =
+      r.ok ? "Saved to Hevy as a routine. See you at the next session."
+           : "Could not save. Nothing was changed in your Hevy account.";
+  });
+}
+main();
+</script>
+</body>
+</html>
